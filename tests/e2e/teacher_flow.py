@@ -1,0 +1,35 @@
+import time
+from playwright.sync_api import sync_playwright
+BASE='http://localhost:3000'; out='/home/claude/shots/'
+errs=[]
+with sync_playwright() as p:
+    b=p.chromium.launch(); pg=b.new_page(viewport={'width':1440,'height':900})
+    pg.on('pageerror', lambda e: errs.append(str(e)))
+    pg.on('response', lambda r: errs.append(f'{r.status} {r.url}') if r.status>=500 else None)
+    pg.goto(BASE); pg.fill('input[type=email]','teacher@homerow.demo'); pg.fill('input[type=password]','practice123'); pg.click('button:has-text("Sign in")')
+    pg.wait_for_selector('text=Current activity'); time.sleep(0.5)
+    pg.screenshot(path=out+'20_teacher_roster.png', full_page=True)
+    pg.click('button[role=tab]:has-text("Access")'); time.sleep(0.4); pg.screenshot(path=out+'21_teacher_access.png')
+    pg.click('button[role=tab]:has-text("Class heatmap")'); pg.wait_for_selector('.kb.heat'); time.sleep(0.4); pg.screenshot(path=out+'22_class_heatmap.png', full_page=True)
+    pg.click('button[role=tab]:has-text("Assessments")'); time.sleep(0.5); pg.screenshot(path=out+'23_assessments.png')
+    pg.click('button[role=tab]:has-text("Roster")'); time.sleep(0.3)
+    pg.click('tr.clickable >> nth=2'); pg.wait_for_selector('text=Adaptive plan'); time.sleep(0.4)
+    pg.screenshot(path=out+'24_student_progress.png')
+    pg.click('button[role=tab]:has-text("Report")'); pg.wait_for_selector('text=Proficiency level'); time.sleep(0.5); pg.screenshot(path=out+'25_student_report.png', full_page=True)
+    pg.click('button[role=tab]:has-text("Adaptive plan")'); time.sleep(0.4); pg.screenshot(path=out+'26_adaptive.png')
+    pg.click('button[role=tab]:has-text("Observations")'); time.sleep(0.2)
+    pg.click('[aria-label="Posture"] >> text=Secure'); pg.click('[aria-label="Eyes on screen"] >> text=Developing'); pg.fill('textarea','Looks down at the keyboard on the top row. Encouraged eyes on screen.')
+    pg.click('text=Save observation'); time.sleep(0.6); pg.screenshot(path=out+'27_observation.png')
+    pg.goto(BASE+'/assignments'); pg.click('text=New assignment'); pg.wait_for_selector('[aria-label="Exercise source"]')
+    pg.fill('label:has-text("Title") input','Little-finger focus')
+    pg.click('button:has-text("Generate from keys")'); pg.fill('label:has-text("Target keys") input','qpz'); pg.get_by_role('button', name='Generate', exact=True).click(); time.sleep(0.8)
+    pg.click('label.check:has-text("Demo 7A")'); time.sleep(0.4)
+    pg.screenshot(path=out+'28_assignment_create.png')
+    pg.locator('.modal').get_by_role('button', name='Assign', exact=True).click(); time.sleep(0.8); pg.screenshot(path=out+'29_assignments.png')
+    pg.goto(BASE+'/curriculum'); pg.locator('button.btn.sm', has_text='Lesson').first.click(); time.sleep(0.6)
+    pg.fill('textarea[aria-label="Exercise text"]','f j d k zebra'); time.sleep(0.8); pg.screenshot(path=out+'30_curriculum_invalid.png')
+    pg.click('button[role=tab]:has-text("Original RapidTyping")'); time.sleep(0.2); pg.click('button:has-text("Arabic")'); time.sleep(0.6); pg.screenshot(path=out+'31_sources_ar.png')
+    r = pg.request.get(BASE+'/api/teacher/classes'); cid = r.json()[0]['id']
+    x = pg.request.get(BASE+f'/api/teacher/classes/{cid}/export.xlsx'); print('xlsx', x.status, x.headers.get('content-type'), len(x.body()))
+    b.close()
+print('errors', errs[:10])

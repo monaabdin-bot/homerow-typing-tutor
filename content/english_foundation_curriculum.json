@@ -1,0 +1,434 @@
+{
+  "schema_version": 1,
+  "language": "en",
+  "layout": "US QWERTY",
+  "note": "Adapted from uploaded English source with newly authored drills and words; reference IDs indicate consulted source entries, not verbatim attribution of every activity. All texts validated against cumulative character sets.",
+  "lessons": [
+    {
+      "id": "L01",
+      "new_keys": [
+        "f",
+        "j",
+        "d",
+        "k",
+        "Space"
+      ],
+      "source_reference_ids": [
+        131
+      ],
+      "activities": [
+        {
+          "type": "lesson",
+          "text": "f j d k f j d k f j d k k f j d f k d j fk jd fj kd djf jdk kdf fkj kf jjff ddff jkdf dkfj ffkk jjdd",
+          "character_count": 100,
+          "maximum_errors_for_95_percent": 5
+        },
+        {
+          "type": "practice1",
+          "text": "jdkf fj kdf kfdj kk ddff fj jj jk jd ffkk kd jd kd dd jdk df jf djf dj kj fkj fd kf jjdd ff kf kkjj jkdf",
+          "character_count": 104,
+          "maximum_errors_for_95_percent": 5
+        },
+        {
+          "type": "practice2",
+          "text": "dk fjdk fk jjff dkfj fk jkdf kkjj kf ff jjdd kf fd fkj kj dj djf jf df jdk dd kd jd kd ffkk jd jk jj",
+          "character_count": 100,
+          "maximum_errors_for_95_percent": 5
+        }
+      ]
+    },
+    {
+      "id": "L02",
+      "new_keys": [
+        "s",
+        "l",
+        "a",
+        ";"
+      ],
+      "source_reference_ids": [
+        132,
+        134,
+        135
+      ],
+      "activities": [
+        {
+          "type": "lesson",
+          "text": "s l a ; s l a ; s l a ; l a s ; a l s a ; s l a la sl sas lsa sal als llss aass l;sa ;sal ll;; llaa",
+          "character_count": 99,
+          "maximum_errors_for_95_percent": 4
+        },
+        {
+          "type": "practice1",
+          "text": "ald jf; aals sdj jal dadl dkd d;ff sjask fklk k;faf lfdk asl aklj s;a;jl ;jsfs; kjsl ddlf s;kf dakj ask",
+          "character_count": 103,
+          "maximum_errors_for_95_percent": 5
+        },
+        {
+          "type": "practice2",
+          "text": "aaf jdk akf jdj fdkl ssla dfj fdl; sl;s kjka klsfa jfas lkjf dlkj lsj; fasd daks flsa dlsk fjds kjka",
+          "character_count": 100,
+          "maximum_errors_for_95_percent": 5
+        }
+      ]
+    },
+    {
+      "id": "L03",
+      "new_keys": [
+        "g",
+        "h"
+      ],
+      "source_reference_ids": [
+        136,
+        143,
+        144
+      ],
+      "activities": [
+        {
+          "type": "lesson",
+          "text": "g h g h g h gg gh hg hh ggg ghg hgh hhh g h g h g h h g h g h g h g g h gas ash ghad had gal; glad dahl",
+          "character_count": 103,
+          "maximum_errors_for_95_percent": 5
+        },
+        {
+          "type": "practice1",
+          "text": "gl glad dahl ash hk gash glad hd hg hh gal; gj ghad ga gd ghas ha flash gf hs h; g; hl had gg jags gh",
+          "character_count": 101,
+          "maximum_errors_for_95_percent": 5
+        },
+        {
+          "type": "practice2",
+          "text": "flash dash hall gas had half glass gag shall hash glad ash flag flash dash hall gas had half glass gag",
+          "character_count": 102,
+          "maximum_errors_for_95_percent": 5
+        }
+      ]
+    },
+    {
+      "id": "L04",
+      "new_keys": [
+        "r",
+        "u",
+        "t",
+        "y"
+      ],
+      "source_reference_ids": [
+        136,
+        143,
+        144,
+        152,
+        150,
+        151
+      ],
+      "activities": [
+        {
+          "type": "lesson",
+          "text": "r u t y r u t y r u t y rr ru rt ry ur uu ut uy tr tu tt ty yr yu yt yy rrr rur rtr ryr uru uuu utu uyu",
+          "character_count": 103,
+          "maximum_errors_for_95_percent": 5
+        },
+        {
+          "type": "practice1",
+          "text": "ta tf lady rugs jar glady fly last tygh tk hut u; rr r; rf uj yu ug kay; ru yg rd ud yk fskt yt rj tg",
+          "character_count": 101,
+          "maximum_errors_for_95_percent": 5
+        },
+        {
+          "type": "practice2",
+          "text": "fly duty day sky stay fast try flat shy salt dusty dry that study last fly duty day sky stay fast try",
+          "character_count": 101,
+          "maximum_errors_for_95_percent": 5
+        }
+      ]
+    },
+    {
+      "id": "L05",
+      "new_keys": [
+        "e",
+        "i"
+      ],
+      "source_reference_ids": [
+        152,
+        150,
+        151
+      ],
+      "activities": [
+        {
+          "type": "lesson",
+          "text": "e i e i e i ee ei ie ii eee eie iei iii e i e i e i i e i e e i ei ue ri rui eiu uei rue iru eri uie",
+          "character_count": 100,
+          "maximum_errors_for_95_percent": 5
+        },
+        {
+          "type": "practice1",
+          "text": "eat guides ruer ireu ii ij ir ed if eu ia sight jake euri tigers iy jail id it fresh ue ef urged ei diet",
+          "character_count": 104,
+          "maximum_errors_for_95_percent": 5
+        },
+        {
+          "type": "practice2",
+          "text": "real trade site great tried tiger sight future dear tired kite digital heat fruit first dairy skills",
+          "character_count": 100,
+          "maximum_errors_for_95_percent": 5
+        }
+      ]
+    },
+    {
+      "id": "L06",
+      "new_keys": [
+        "w",
+        "o"
+      ],
+      "source_reference_ids": [
+        156,
+        159,
+        162
+      ],
+      "activities": [
+        {
+          "type": "lesson",
+          "text": "w o w o w o ww wo ow oo www wow owo ooo w o w o o w o w wwoo ooww saw how law slow was wire few door",
+          "character_count": 100,
+          "maximum_errors_for_95_percent": 5
+        },
+        {
+          "type": "practice1",
+          "text": "ou two law do ws wj saw ok ooww oj of wr who ww wow or oh wh wd wu oa wf for you oy ow og ot oi was wwoo",
+          "character_count": 104,
+          "maximum_errors_for_95_percent": 5
+        },
+        {
+          "type": "practice2",
+          "text": "why old sort hold slow grow load road frog fold white short log write wise show history history goal",
+          "character_count": 100,
+          "maximum_errors_for_95_percent": 5
+        }
+      ]
+    },
+    {
+      "id": "L07",
+      "new_keys": [
+        "q",
+        "p"
+      ],
+      "source_reference_ids": [
+        156,
+        159,
+        162,
+        167,
+        168,
+        169
+      ],
+      "activities": [
+        {
+          "type": "lesson",
+          "text": "q p q p q p qq qp pq pp qqq qpq pqp ppp q p q p p q p q qqww oopp wwpp qqpp ooqq wwqq ppoo ppqq wopq",
+          "character_count": 100,
+          "maximum_errors_for_95_percent": 5
+        },
+        {
+          "type": "practice1",
+          "text": "qq tap qg qqpp suq pk qj wipe p; qf pa aqua oopp qqww wwpp pt qi pl ph spa wopo pq pg pu ppoo wrap quit",
+          "character_count": 103,
+          "maximum_errors_for_95_percent": 5
+        },
+        {
+          "type": "practice2",
+          "text": "quote sport purple quality posture people proper equip quiet quite paper paragraph quit quiet speed",
+          "character_count": 99,
+          "maximum_errors_for_95_percent": 4
+        }
+      ]
+    },
+    {
+      "id": "L08",
+      "new_keys": [
+        "v",
+        "m",
+        "b",
+        "n"
+      ],
+      "source_reference_ids": [
+        153,
+        154,
+        155
+      ],
+      "activities": [
+        {
+          "type": "lesson",
+          "text": "v m b n v m b n v m b n vv vm vb vn mv mm mb mn bv bm bb bn nv nm nb nn vvv vmv vbv vnv mvm mmm mbm mnm",
+          "character_count": 103,
+          "maximum_errors_for_95_percent": 5
+        },
+        {
+          "type": "practice1",
+          "text": "hand vu vw vh ne blanks mt ny mean bmbm no mu np vk bq ng va br nh md bk ve bath vvmm hasvet vg nt bank",
+          "character_count": 103,
+          "maximum_errors_for_95_percent": 5
+        },
+        {
+          "type": "practice2",
+          "text": "improvement ever train remember team land frame environment think game river brown even thank bold dream",
+          "character_count": 104,
+          "maximum_errors_for_95_percent": 5
+        }
+      ]
+    },
+    {
+      "id": "L09",
+      "new_keys": [
+        "c",
+        "x"
+      ],
+      "source_reference_ids": [
+        153,
+        154,
+        155,
+        167,
+        168,
+        169
+      ],
+      "activities": [
+        {
+          "type": "lesson",
+          "text": "c x c x c x cc cx xc xx ccc cxc xcx xxx c c c c ccvv vvcc bbcc nncc nncc nbmc bnvc mcnb cvbm can arch",
+          "character_count": 101,
+          "maximum_errors_for_95_percent": 5
+        },
+        {
+          "type": "practice1",
+          "text": "mcnb taxi clay ce ck cw xq xm cj xi dicey hex bbcc xr xs nncc xn ccvv fix xj cc xf xq bnvc nncc cg exit",
+          "character_count": 103,
+          "maximum_errors_for_95_percent": 5
+        },
+        {
+          "type": "practice2",
+          "text": "accuracy child creative education tax came access close school clean explain exercise science connect",
+          "character_count": 101,
+          "maximum_errors_for_95_percent": 5
+        }
+      ]
+    },
+    {
+      "id": "L10",
+      "new_keys": [
+        "z"
+      ],
+      "source_reference_ids": [
+        167,
+        168,
+        169
+      ],
+      "activities": [
+        {
+          "type": "lesson",
+          "text": "z z z zz zzz z z z z z qz xz zq zx qzx qxz xzq xqz zxq zqx qz xz zq zx qzx qxz xzq haze ditzy frizz gazz",
+          "character_count": 104,
+          "maximum_errors_for_95_percent": 5
+        },
+        {
+          "type": "practice1",
+          "text": "zs xzq haze zh xz ditzy zx zk zo zc zq zn zp zv zg xzq zb xqz zx quiz zw ze crazy zd zqx zq zm zi qzx",
+          "character_count": 101,
+          "maximum_errors_for_95_percent": 5
+        },
+        {
+          "type": "practice2",
+          "text": "prize freeze civilization zoo zone quiz citizen organize puzzle dozen breeze amaze zip size organize",
+          "character_count": 100,
+          "maximum_errors_for_95_percent": 5
+        }
+      ]
+    },
+    {
+      "id": "L11",
+      "new_keys": [
+        "Left Shift",
+        "Right Shift"
+      ],
+      "source_reference_ids": [
+        148,
+        146,
+        147
+      ],
+      "activities": [
+        {
+          "type": "lesson",
+          "text": "Dad Jack Fred Jill Kate Sara Tom Ben Max Zoe Alice David James Helen Dad Jack Fred Jill Kate Sara Tom",
+          "character_count": 101,
+          "maximum_errors_for_95_percent": 5
+        },
+        {
+          "type": "practice1",
+          "text": "Jordan Amman English Science Digital Design Mathematics History Geography Jordan Amman English Science",
+          "character_count": 102,
+          "maximum_errors_for_95_percent": 5
+        },
+        {
+          "type": "practice2",
+          "text": "The Quick Brown Fox Jumps Over The Lazy Dog Alice And David Study Together The Quick Brown Fox Jumps",
+          "character_count": 100,
+          "maximum_errors_for_95_percent": 5
+        }
+      ]
+    },
+    {
+      "id": "L12",
+      "new_keys": [
+        ",",
+        "."
+      ],
+      "source_reference_ids": [
+        148,
+        146,
+        147
+      ],
+      "activities": [
+        {
+          "type": "lesson",
+          "text": "At last, a lad. Talk, flag. Dad, sad. Gladly, a daddy. Tag, hat, half. At last, a lad. Talk, flag. Dad,",
+          "character_count": 103,
+          "maximum_errors_for_95_percent": 5
+        },
+        {
+          "type": "practice1",
+          "text": "Technology helps us learn, work and communicate. Students read, write and explore. Technology helps us",
+          "character_count": 102,
+          "maximum_errors_for_95_percent": 5
+        },
+        {
+          "type": "practice2",
+          "text": "The quick brown fox jumps over the lazy dog. We practise daily, carefully and quietly. The quick brown",
+          "character_count": 102,
+          "maximum_errors_for_95_percent": 5
+        }
+      ]
+    },
+    {
+      "id": "L13",
+      "new_keys": [
+        "Enter"
+      ],
+      "source_reference_ids": [],
+      "activities": [
+        {
+          "type": "lesson",
+          "text": "Keep your eyes on the screen.\nSit up straight and relax your hands.\nUse the correct fingers.",
+          "character_count": 92,
+          "maximum_errors_for_95_percent": 4
+        },
+        {
+          "type": "practice1",
+          "text": "Learning takes time.\nRegular practice helps us improve our skills.\nAccuracy matters more than speed.",
+          "character_count": 100,
+          "maximum_errors_for_95_percent": 5
+        },
+        {
+          "type": "practice2",
+          "text": "Students explore new ideas, ask questions and share knowledge.\nPractice builds confidence and skill.",
+          "character_count": 100,
+          "maximum_errors_for_95_percent": 5
+        }
+      ]
+    }
+  ]
+}

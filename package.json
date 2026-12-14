@@ -1,0 +1,36 @@
+{
+  "name": "homerow-typing-tutor",
+  "private": true,
+  "version": "0.1.0",
+  "description": "HomeRow — mastery-based touch-typing tutor for Grades 7–8",
+  "workspaces": [
+    "packages/core",
+    "server",
+    "web"
+  ],
+  "scripts": {
+    "build": "npm run build -w packages/core && npm run build -w web && npm run build -w server",
+    "dev:server": "npm run dev -w server",
+    "dev:web": "npm run dev -w web",
+    "db:migrate": "npm run migrate -w server",
+    "db:seed": "npm run seed -w server",
+    "db:seed:demo": "npm run seed:demo -w server",
+    "test": "npm run test -w packages/core && npm run test -w server",
+    "typecheck": "npm run typecheck -w packages/core && npm run typecheck -w server && npm run typecheck -w web",
+    "start": "npm run start -w server"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "esbuild": "^0.28.2",
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.7"
+  },
+  "dependencies": {
+    "@netlify/database": "^2.0.4",
+    "@netlify/server": "^0.2.1"
+  }
+}

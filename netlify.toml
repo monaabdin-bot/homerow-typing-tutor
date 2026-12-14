@@ -1,0 +1,62 @@
+# Hosted TRIAL configuration (demo accounts only; not for real student data).
+[build]
+  command = "node scripts/build-netlify.mjs"
+  publish = "web/dist"
+
+[build.environment]
+  NODE_VERSION = "24"
+
+# Single-page app routes are served index.html; /api/* goes to the server.
+[[redirects]]
+  from = "/learn"
+  to = "/index.html"
+  status = 200
+[[redirects]]
+  from = "/mastery"
+  to = "/index.html"
+  status = 200
+[[redirects]]
+  from = "/report"
+  to = "/index.html"
+  status = 200
+[[redirects]]
+  from = "/history"
+  to = "/index.html"
+  status = 200
+[[redirects]]
+  from = "/ready"
+  to = "/index.html"
+  status = 200
+[[redirects]]
+  from = "/privacy"
+  to = "/index.html"
+  status = 200
+[[redirects]]
+  from = "/assignments"
+  to = "/index.html"
+  status = 200
+[[redirects]]
+  from = "/curriculum"
+  to = "/index.html"
+  status = 200
+[[redirects]]
+  from = "/admin"
+  to = "/index.html"
+  status = 200
+[[redirects]]
+  from = "/students/*"
+  to = "/index.html"
+  status = 200
+[[redirects]]
+  from = "/practice/*"
+  to = "/index.html"
+  status = 200
+[[redirects]]
+  from = "/write/*"
+  to = "/index.html"
+  status = 200
+
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
