@@ -1,7 +1,7 @@
 /**
  * Netlify build for the hosted trial:
  *  1. build the web app (web/dist, published as static files)
- *  2. bundle the API server into server/dist/netlify.mjs (started by netlify/server/index.mjs)
+ *  2. bundle the API into server/dist/netlify-fn.mjs (served by netlify/functions/api.mjs at /api/*)
  */
 import { execSync } from 'node:child_process';
 import { readFileSync, mkdirSync } from 'node:fs';
@@ -11,8 +11,8 @@ execSync('npm run build -w web', { stdio: 'inherit' });
 const indexHtml = readFileSync('web/dist/index.html', 'utf8');
 mkdirSync('server/dist', { recursive: true });
 await build({
-  entryPoints: ['server/src/netlify.ts'],
-  outfile: 'server/dist/netlify.mjs',
+  entryPoints: ['server/src/netlifyFunction.ts'],
+  outfile: 'server/dist/netlify-fn.mjs',
   bundle: true,
   platform: 'node',
   format: 'esm',

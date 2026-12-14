@@ -49,8 +49,10 @@ async function typeOnce(app: App, s: any, activityId: string, prof: { wpm: numbe
 /** Simulate demo practice once. Only touches is_demo users; does nothing if demo students already have attempts. */
 export async function simulateDemoActivity(app: App) {
 if (config.isProd && !config.demoMode) throw new Error('Refusing to simulate demo activity in production.');
-const already = await one(`SELECT 1 FROM attempts a JOIN users u ON u.id=a.student_id WHERE u.is_demo LIMIT 1`);
-if (already) return;
+// Atomic claim: only one caller (across instances) ever runs the simulation.
+const claimed = await one(`UPDATE schools SET settings = settings || '{"demoSimulated": true}'::jsonb
+                           WHERE is_demo AND NOT (settings ? 'demoSimulated') RETURNING id`);
+if (!claimed) return;
 for (const [email, prof] of Object.entries(PROFILES)) {
   const u = await one<any>('SELECT id, is_demo FROM users WHERE email=$1', [email]);
   if (!u?.is_demo) continue;

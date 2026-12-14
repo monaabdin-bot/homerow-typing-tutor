@@ -31,6 +31,6 @@
   },
   "dependencies": {
     "@netlify/database": "^2.0.4",
-    "@netlify/server": "^0.2.1"
+    "@netlify/functions": "^7.0.0"
   }
 }

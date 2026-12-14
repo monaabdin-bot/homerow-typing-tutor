@@ -2,7 +2,7 @@
 
 This configuration runs a **trial** of HomeRow on Netlify so the app can be explored in a browser. It is **not** for real student data.
 
-- Static web app: `web/dist`. API: Netlify Server (`netlify/server/index.mjs`, path `/api/*`).
+- Static web app: `web/dist`. API: one Netlify Function (`netlify/functions/api.mjs`, path `/api/*`) running the same Fastify app.
 - Database: Netlify Database (Postgres), provisioned because `@netlify/database` is a dependency. The connection comes from `NETLIFY_DB_URL`.
 - On first start the server applies the schema, loads the curriculum, creates the demo accounts and adds sample practice for the demo students.
 
