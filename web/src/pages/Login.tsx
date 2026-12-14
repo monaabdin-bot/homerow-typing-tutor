@@ -5,7 +5,7 @@ import { Icon, Logo } from '../components/Icon';
 
 export default function Login() {
   const { refresh } = useAuth();
-  const [opts, setOpts] = useState<{ local: boolean; entra: boolean } | null>(null);
+  const [opts, setOpts] = useState<{ local: boolean; entra: boolean; demoAccounts?: { email: string; note: string }[] } | null>(null);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(new URLSearchParams(location.search).get('signin') === 'not-provisioned' ? 'Your Microsoft account is not set up in this app yet. Please ask your teacher or IT administrator.' : null);
@@ -45,6 +45,20 @@ export default function Login() {
             <label className="field">Password<input type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} /></label>
             <button className={`btn ${opts.entra ? '' : 'primary'} lg`} disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
           </>}
+          {!!opts?.demoAccounts?.length && (
+            <div className="card flat" style={{ padding: 14 }}>
+              <b style={{ fontSize: '.9rem' }}>Trial demo accounts</b>
+              <p className="subtle">Password for all: <span className="mono">practice123</span>. Click one to fill it in.</p>
+              <div className="stack" style={{ gap: 6, marginTop: 8 }}>
+                {opts.demoAccounts.map((a) => (
+                  <button type="button" key={a.email} className="btn ghost sm" style={{ justifyContent: 'flex-start', whiteSpace: 'normal', textAlign: 'left' }}
+                    onClick={() => { setEmail(a.email); setPassword('practice123'); }}>
+                    <span><span className="mono" style={{ fontSize: '.82rem' }}>{a.email}</span><br /><span className="subtle">{a.note}</span></span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
           <a href="/privacy" className="subtle">Privacy notice</a>
         </form>
       </section>

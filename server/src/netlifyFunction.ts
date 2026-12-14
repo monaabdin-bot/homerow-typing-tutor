@@ -22,7 +22,7 @@ async function init(): Promise<App> {
   await migrateSql([{ name: '001_init.sql', sql: migration001 }]);
   if (!(await one(`SELECT 1 FROM courses WHERE code='en'`))) await seedContent(() => {}, { curriculum, source });
   await seedSchool();
-  if (config.demoMode && !(await one(`SELECT 1 FROM users WHERE email='teacher@homerow.demo'`))) await seedDemo(await ensureDemoSchool());
+  if (config.demoMode) await seedDemo(await ensureDemoSchool()); // idempotent: creates any missing demo accounts
   const app = await buildApp({ serveWeb: false });
   await app.ready();
   return app;

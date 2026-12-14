@@ -455,13 +455,15 @@ function ResultView({ data, result, tip, preview, onRetry, onNext, onBack }: { d
         <div className="result-head">
           <div className={`result-icon ${passed || isAssessment ? 'ok' : 'err'}`}><Icon name={passed || isAssessment ? 'check' : 'target'} size={30} stroke={2.4} /></div>
           <div className="grow">
-            <h1 style={{ fontSize: '1.5rem' }}>{!counted ? 'Not counted' : isAssessment ? 'Assessment complete' : passed ? 'Successful attempt' : 'Not yet: keep going'}</h1>
+            <h1 style={{ fontSize: '1.5rem' }}>{!counted ? 'Not counted' : isAssessment ? 'Assessment complete' : passed ? 'Successful attempt' : 'Targets not met this time'}</h1>
             <p className="muted">{(a.explanation ?? []).join(' ')}</p>
           </div>
           {result.progress && !isAssessment && (
             <div className="stack" style={{ alignItems: 'flex-end', gap: 6 }}>
               <Dots n={result.progress.successes} of={result.progress.required} />
-              <span className="subtle">{result.progress.completed ? 'Activity mastered' : `${result.progress.remaining} more successful attempt${result.progress.remaining === 1 ? '' : 's'} needed`}</span>
+              <span className="subtle" style={{ maxWidth: 260, textAlign: 'right' }}>{result.progress.completed
+                ? (passed ? 'Activity mastered' : 'Already mastered earlier (3 successes). This practice attempt does not change that.')
+                : `${result.progress.remaining} more successful attempt${result.progress.remaining === 1 ? '' : 's'} needed before the next activity opens`}</span>
             </div>
           )}
         </div>

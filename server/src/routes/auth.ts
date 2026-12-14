@@ -7,7 +7,16 @@ import { createSession, destroySession, requireUser, HttpError, audit } from '..
 import { verifyPassword } from '../auth/passwords.js';
 
 export async function authRoutes(app: FastifyInstance) {
-  app.get('/api/auth/options', async () => ({ local: config.allowLocalLogin, entra: entraEnabled() }));
+  app.get('/api/auth/options', async () => ({
+    local: config.allowLocalLogin, entra: entraEnabled(),
+    demoAccounts: config.demoMode ? [
+      { email: 'newstudent@homerow.demo', note: 'New student: no history, starts at Lesson 1 (best for trying the locks)' },
+      { email: 'student1@homerow.demo', note: 'Student with sample progress (up to Lesson 5)' },
+      { email: 'student3@homerow.demo', note: 'Struggling student: slow and less accurate' },
+      { email: 'teacher@homerow.demo', note: 'Teacher of class Demo 7A' },
+      { email: 'admin@homerow.demo', note: 'Administrator' },
+    ] : [],
+  }));
 
   app.post('/api/auth/login', { config: { rateLimit: { max: 10, timeWindow: '1 minute', keyGenerator: (req: any) => `login:${req.ip}:${String(req.body?.email ?? '').toLowerCase()}` } } }, async (req, reply) => {
     if (!config.allowLocalLogin) throw new HttpError(403, 'Password sign-in is disabled. Use your school Microsoft account.');

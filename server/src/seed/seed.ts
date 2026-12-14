@@ -169,6 +169,9 @@ export async function seedDemo(schoolId: string) {
     const s = await mk(`student${i + 1}@homerow.demo`, `${students7[i]} (demo)`, 'student', 7);
     await q('INSERT INTO enrolments(class_id, student_id) VALUES ($1,$2) ON CONFLICT DO NOTHING', [c7, s]);
   }
+  // A brand-new student with no practice history, to experience the locks from the start
+  const fresh = await mk('newstudent@homerow.demo', 'New Student (no history, demo)', 'student', 7);
+  await q('INSERT INTO enrolments(class_id, student_id) VALUES ($1,$2) ON CONFLICT DO NOTHING', [c7, fresh]);
   for (let i = 0; i < 2; i++) {
     const s = await mk(`student8_${i + 1}@homerow.demo`, `Grade 8 Student ${i + 1} (demo)`, 'student', 8);
     await q('INSERT INTO enrolments(class_id, student_id) VALUES ($1,$2) ON CONFLICT DO NOTHING', [c8, s]);
