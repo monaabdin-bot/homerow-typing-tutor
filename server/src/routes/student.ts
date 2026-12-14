@@ -42,7 +42,7 @@ export async function studentRoutes(app: FastifyInstance) {
         id: un.id, code: un.code, pathway: un.pathway, title: un.title, focus: un.focus, classNumber: un.class_number, newKeys: un.new_keys,
         activities: un.activities.map((a) => ({ id: a.id, code: a.code, kind: a.kind, title: a.title, guidance: a.guidance, timedSeconds: a.timed_seconds, length: a.text ? [...a.text].length : 0, progress: progress?.byId.get(a.id) ?? null })),
       })),
-      summary: progress ? { features: progress.features, foundationComplete: progress.foundationComplete, foundationPercent: progress.foundationPercent, foundationDone: progress.foundationDone, foundationTotal: progress.foundationTotal, current: progress.current, fluencyOpen: progress.fluencyOpen, mathsOpen: progress.mathsOpen } : null,
+      summary: progress ? { features: progress.features, foundationComplete: progress.foundationComplete, foundationPercent: progress.foundationPercent, foundationDone: progress.foundationDone, foundationTotal: progress.foundationTotal, current: progress.current, fluencyOpen: progress.fluencyOpen, mathsOpen: progress.mathsOpen, examOpen: progress.examOpen, exam: progress.exam } : null,
     };
   });
 
@@ -68,7 +68,7 @@ export async function studentRoutes(app: FastifyInstance) {
       .map((k) => ({ char: k.char, label: describeChar(k.char), accuracy: k.stat!.accuracy }));
     return {
       user: { name: u.displayName, grade: u.grade },
-      progress: { current: progress.current, foundationPercent: progress.foundationPercent, foundationDone: progress.foundationDone, foundationTotal: progress.foundationTotal, foundationComplete: progress.foundationComplete, features: progress.features, fluencyOpen: progress.fluencyOpen, mathsOpen: progress.mathsOpen },
+      progress: { current: progress.current, foundationPercent: progress.foundationPercent, foundationDone: progress.foundationDone, foundationTotal: progress.foundationTotal, foundationComplete: progress.foundationComplete, features: progress.features, fluencyOpen: progress.fluencyOpen, mathsOpen: progress.mathsOpen, examOpen: progress.examOpen, exam: progress.exam },
       stats: { completed: stats.completed, successes: stats.successes, avgWpm: stats.avg_wpm, avgAccuracy: stats.avg_acc, bestWpm: stats.best_wpm, bestAccuracy: stats.best_acc, practiceMinutes: Math.round(Number(stats.ms) / 60000) },
       history, trend: trend.reverse(), recommendations: recs, assignments, weak,
       achievements: achievements.map((a) => ({ code: a.code, earnedAt: a.earned_at, ...ACHIEVEMENTS[a.code] })),
@@ -175,6 +175,11 @@ export async function studentRoutes(app: FastifyInstance) {
       else if (metrics.grossWpm > MAX_WPM) { status = 'invalidated'; reasons = ['invalid']; explanation = ['The timing data was not plausible.']; }
       else if (at.mode === 'assessment') {
         if (totalInterrupt > (rule.interruptionLimitMs ?? 15000)) { status = 'invalidated'; reasons = ['invalid']; explanation = [`The assessment was interrupted for ${Math.round(totalInterrupt / 1000)} s (limit ${Math.round((rule.interruptionLimitMs ?? 15000) / 1000)} s).`]; }
+        else {
+          // Benchmark for the learning path: >= 95% accuracy and >= 15 gross WPM (untyped text is not counted)
+          const ev = evaluateAttempt(metrics, { ...rule, requireCompletion: false, maxErrors: null, noCorrections: false });
+          passed = ev.passed; reasons = ev.reasons; explanation = ev.passed ? ['Benchmark met: 95%+ accuracy and 15+ WPM.'] : ev.explanation;
+        }
       } else if (!timedMs && !metrics.completed) {
         status = 'abandoned'; // drills must be completed in full; partial attempts are never counted
       } else {
@@ -333,7 +338,9 @@ async function attemptResult(studentId: string, attemptId: string, newAchievemen
   const errorLimit = rule.maxErrors == null ? Math.floor(((100 - rule.minAccuracy) / 100) * (at.assessed_chars ?? 0) + 1e-9) : Math.min(rule.maxErrors, Math.floor(((100 - rule.minAccuracy) / 100) * (at.assessed_chars ?? 0) + 1e-9));
   const explanation: string[] = [];
   const reasons: string[] = at.fail_reasons ?? [];
-  if (at.status === 'completed' && at.passed != null) {
+  if (at.status === 'completed' && at.mode === 'assessment' && at.passed != null) {
+    explanation.push(at.passed ? 'Benchmark met: 95%+ accuracy and 15+ WPM.' : `Benchmark not yet met (needs 95%+ accuracy and 15+ WPM): ${at.accuracy.toFixed(1)}% at ${at.gross_wpm.toFixed(1)} WPM.`);
+  } else if (at.status === 'completed' && at.passed != null) {
     if (at.passed) explanation.push('All targets met.');
     for (const r of reasons) {
       if (r === 'accuracy') explanation.push(`Accuracy ${at.accuracy.toFixed(1)}% is below the ${rule.minAccuracy}% target.`);

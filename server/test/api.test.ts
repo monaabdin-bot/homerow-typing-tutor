@@ -56,12 +56,12 @@ beforeAll(async () => {
   const mk = async (key: string, role: string) => {
     ids[key] = (await one<any>(`INSERT INTO users(school_id, email, display_name, role, grade, password_hash) VALUES ($1,$2,$3,$4,7,$5) RETURNING id`, [school.id, `${key}@test.local`, key, role, pw])).id;
   };
-  for (const k of ['s1', 's2', 's3', 'sOther']) await mk(k, 'student');
+  for (const k of ['s1', 's2', 's3', 'sOther', 's5']) await mk(k, 'student');
   await mk('t1', 'teacher'); await mk('t2', 'teacher'); await mk('admin', 'admin');
   ids.c1 = (await one<any>(`INSERT INTO classes(school_id, name, grade, academic_year) VALUES ($1,'7A',7,'2026') RETURNING id`, [school.id])).id;
   ids.c2 = (await one<any>(`INSERT INTO classes(school_id, name, grade, academic_year) VALUES ($1,'7B',7,'2026') RETURNING id`, [school.id])).id;
   await q('INSERT INTO class_teachers VALUES ($1,$2),($3,$4)', [ids.c1, ids.t1, ids.c2, ids.t2]);
-  await q('INSERT INTO enrolments(class_id, student_id) VALUES ($1,$2),($1,$3),($1,$4),($5,$6)', [ids.c1, ids.s1, ids.s2, ids.s3, ids.c2, ids.sOther]);
+  await q('INSERT INTO enrolments(class_id, student_id) VALUES ($1,$2),($1,$3),($1,$4),($5,$6),($5,$7)', [ids.c1, ids.s1, ids.s2, ids.s3, ids.c2, ids.sOther, ids.s5]);
   app = await buildApp({ serveWeb: false });
 });
 
@@ -186,7 +186,7 @@ describe('roles and access', () => {
     expect((await call(t1, 'POST', '/api/teacher/access', { feature: 'class14', classId: ids.c1 })).statusCode).toBe(200);
     const { result } = await typeActivity(s3, 'C14-A', { upTo: 300, ms: 300, endedBy: 'timeout' });
     expect(result.attempt.mode).toBe('assessment');
-    expect(result.attempt.passed).toBeNull();
+    expect(result.attempt.passed).toBe(false); // 12 WPM is below the 15 WPM benchmark
     expect(result.attempt.elapsedMs).toBe(300000); // declared duration for timed tests
     expect(result.attempt.coverage).toBeLessThan(1); // untyped remainder not counted as errors
     expect(result.attempt.accuracy).toBe(100);
@@ -218,6 +218,45 @@ describe('roles and access', () => {
     expect(sub.json().response.accuracy).toBeUndefined();
     const view = await call(t1, 'GET', `/api/teacher/responses/${responseId}`);
     expect(view.json().text).toContain('Technology');
+  });
+});
+
+describe('learning path order', () => {
+  it('opens Classes 14–15 only after all 13 lessons, and Maths only after passing both assessments (95% / 15 WPM)', async () => {
+    const s = await login('s5@test.local');
+    const status = async () => (await call(s, 'GET', '/api/course')).json().summary;
+    const canStart = async (code: string) => (await call(s, 'POST', '/api/attempts', { activityId: await activityId(code) })).statusCode;
+    // Start: only the foundation is open
+    expect(await canStart('C14-A')).toBe(403);
+    expect(await canStart('C15-P')).toBe(403);
+    expect(await canStart('C16-1')).toBe(403);
+    expect(await canStart('M1-L')).toBe(403);
+    // 38 of 39 foundation activities complete: still closed
+    const found = await q<any>(`SELECT a.id FROM activities a JOIN units u ON u.id=a.unit_id WHERE u.pathway='foundation' ORDER BY u.sort_order, a.sort_order`);
+    for (const a of found.slice(0, 38)) await q(`INSERT INTO progress_overrides(student_id, activity_id, action, reason, set_by) VALUES ($1,$2,'complete','test',$3)`, [ids.s5, a.id, ids.t1]);
+    expect(await canStart('C14-A')).toBe(403);
+    // All 13 lessons complete: Classes 14–15 open, maths still closed
+    await q(`INSERT INTO progress_overrides(student_id, activity_id, action, reason, set_by) VALUES ($1,$2,'complete','test',$3)`, [ids.s5, found[38].id, ids.t1]);
+    expect((await status()).examOpen).toBe(true);
+    expect(await canStart('C15-P')).toBe(200);
+    expect(await canStart('C16-1')).toBe(403);
+    // Class 14 assessment below 95% accuracy: maths stays closed
+    const fail = await typeActivity(s, 'C14-A', { upTo: 200, ms: 150, errors: Array.from({ length: 20 }, (_, i) => i * 10), endedBy: 'timeout' });
+    expect(fail.result.attempt.passed).toBe(false);
+    expect(fail.result.attempt.reasons).toContain('accuracy');
+    // Class 14 passed, Class 15 not yet: maths stays closed
+    const c14 = await typeActivity(s, 'C14-B', { upTo: 400, ms: 150, endedBy: 'timeout' });
+    expect(c14.result.attempt.passed).toBe(true);
+    expect(await canStart('M1-L')).toBe(403);
+    // Class 15 passed too: Class 16 and M1 open
+    const c15 = await typeActivity(s, 'C15-P', { upTo: 600, ms: 150, endedBy: 'timeout' });
+    expect(c15.result.attempt.passed).toBe(true);
+    const st = await status();
+    expect(st.exam.c14Passed && st.exam.c15Passed).toBe(true);
+    expect(st.mathsOpen).toBe(true);
+    expect(await canStart('C16-1')).toBe(200);
+    expect(await canStart('M1-L')).toBe(200);
+    expect(await canStart('M1-P1')).toBe(403); // maths modules are still sequential
   });
 });
 

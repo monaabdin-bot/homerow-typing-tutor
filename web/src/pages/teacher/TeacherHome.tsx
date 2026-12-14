@@ -7,10 +7,10 @@ import { Icon } from '../../components/Icon';
 import { MasteryView } from '../student/Mastery';
 
 const FEATURE_LABEL: Record<string, { title: string; text: string }> = {
-  class14: { title: 'Class 14: Fluency and assessment', text: 'Vocabulary, sentences and the independent typing assessment' },
-  class15: { title: 'Class 15: Examination readiness', text: 'Paragraph transcription and original-response simulation' },
-  class16: { title: 'Class 16: Numbers introduction', text: 'Number row, symbols and expression copying (also opens M1–M5)' },
-  maths: { title: 'Numbers and Mathematics pathway', text: 'Independent modules M1–M5' },
+  class14: { title: 'Class 14: Fluency and assessment', text: 'Opens automatically after all 13 lessons. Open early here only as an exception.' },
+  class15: { title: 'Class 15: Examination readiness', text: 'Opens automatically after all 13 lessons. Open early here only as an exception.' },
+  class16: { title: 'Class 16: Numbers introduction', text: 'Opens automatically after passing Classes 14 and 15 (95% / 15 WPM). Also opens M1–M5.' },
+  maths: { title: 'Numbers and Mathematics pathway', text: 'Opens automatically with Class 16. Open early here only as an exception.' },
   fluency: { title: 'Advance My Typing (early access)', text: 'F1–F5 before the foundations are complete' },
 };
 
@@ -118,7 +118,7 @@ function AccessPanel({ classId, students }: { classId: string; students: any[] }
   };
   return (
     <div className="stack lg">
-      <div className="notice"><Icon name="info" /><div>Classes 14–16 are opened by you, not by completing lessons. Students who have not finished the foundations can still take part. Every change is recorded in the audit log.</div></div>
+      <div className="notice"><Icon name="info" /><div>Learning path: Classes 14–15 open automatically when a student completes all 13 lessons. Numbers and Mathematics opens when the student passes both the Class 14 and Class 15 assessments with 95% accuracy and 15 WPM. Use these switches only to open a stage early as an exception (for example, a whole-class demonstration). Every change is recorded in the audit log.</div></div>
       <div className="grid g2">
         {data.features.map((f: string) => {
           const on = data.classGrants.some((x: any) => x.feature === f);

@@ -9,6 +9,15 @@
 ## Authored content (new, please review)
 Class 14 vocabulary, sentences and assessment Forms A and B (about 1,600 characters each, enough for 5 minutes at more than 60 WPM); the Class 15 paragraphs (6-minute timed transcription) and writing prompt; Class 16 drills; M1–M5; F1–F5; optional punctuation S1–S3. All of it is validated automatically against its permitted characters.
 
+## Learning-path order (teacher decision, 15 Dec 2026; replaces "Classes 14–16 teacher-controlled at any time")
+1. **Touch-Typing Essentials** (13 lessons, 39 activities) is open from the start.
+2. **Fluency and Exam Readiness** (Classes 14–15) opens automatically when all 39 foundation activities are complete.
+3. **Numbers and Mathematics** (Class 16 and M1–M5) opens automatically when the student has passed BOTH the Class 14 independent assessment (Form A or B) and the Class 15 paragraph assessment, each valid and at **95%+ accuracy and 15+ WPM** (gross WPM over the timed duration; untyped text is not counted as errors).
+4. Teachers can still open a stage early for a student or class as an audited exception (Access tab).
+5. Advance My Typing (F1–F5) opens after the 13 lessons, as before.
+
+Open question: should the Class 15 original-response writing task also be required before Maths opens? It has no accuracy or WPM measure, so it is not currently a condition.
+
 ## Policies I chose (all configurable)
 | Topic | Default |
 |---|---|

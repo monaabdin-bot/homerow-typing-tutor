@@ -38,14 +38,20 @@ export default function Learn() {
       </section>
 
       <section id="exam" className="stack" aria-labelledby="e-title">
-        <div className="section-title"><h2 id="e-title">Fluency and Examination Readiness</h2><span className="subtle">Classes 14–15 · opened by your teacher</span></div>
-        {by('class14').concat(by('class15')).map((u) => <LessonCard key={u.id} unit={u} n={u.classNumber} onOpen={open} teacherGate />)}
+        <div className="section-title"><h2 id="e-title">Fluency and Examination Readiness</h2><span className="subtle">Classes 14–15</span></div>
+        {!s.examOpen && <div className="notice"><Icon name="lock" /><div>Opens when you have completed all 13 lessons of Touch-Typing Essentials ({s.foundationDone}/{s.foundationTotal} activities done).</div></div>}
+        {s.examOpen && <div className="notice"><Icon name="target" /><div>Pass both assessments with <b>95% accuracy and 15 WPM</b> to open Numbers and Mathematics.
+          <div className="row wrap" style={{ gap: 8, marginTop: 6 }}>
+            <span className={`badge ${s.exam?.c14Passed ? 'ok' : ''}`}>{s.exam?.c14Passed ? '✓' : '○'} Class 14 assessment{s.exam?.c14 ? ` · best ${Math.round(s.exam.c14.wpm)} WPM, ${Math.round(s.exam.c14.accuracy)}%` : ' · not taken yet'}</span>
+            <span className={`badge ${s.exam?.c15Passed ? 'ok' : ''}`}>{s.exam?.c15Passed ? '✓' : '○'} Class 15 paragraph assessment{s.exam?.c15 ? ` · best ${Math.round(s.exam.c15.wpm)} WPM, ${Math.round(s.exam.c15.accuracy)}%` : ' · not taken yet'}</span>
+          </div></div></div>}
+        {by('class14').concat(by('class15')).map((u) => <LessonCard key={u.id} unit={u} n={u.classNumber} onOpen={open} />)}
       </section>
 
       <section id="maths" className="stack" aria-labelledby="m-title">
         <div className="section-title"><h2 id="m-title">Numbers and Mathematics</h2><span className="subtle">Class 16 introduction, then modules M1–M5 at your own pace</span></div>
-        {!s.mathsOpen && <div className="notice"><Icon name="lock" /><div>Your teacher opens this pathway. It is never required before fluency practice.</div></div>}
-        {by('class16').concat(by('maths')).map((u) => <LessonCard key={u.id} unit={u} n={u.classNumber ?? u.code} onOpen={open} teacherGate={u.pathway === 'class16'} />)}
+        {!s.mathsOpen && <div className="notice"><Icon name="lock" /><div>Opens when you pass both the Class 14 and Class 15 assessments with 95% accuracy and 15 WPM.</div></div>}
+        {by('class16').concat(by('maths')).map((u) => <LessonCard key={u.id} unit={u} n={u.classNumber ?? u.code} onOpen={open} />)}
       </section>
 
       <section id="advance" className="stack" aria-labelledby="a-title">

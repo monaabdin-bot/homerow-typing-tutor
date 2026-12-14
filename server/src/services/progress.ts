@@ -97,13 +97,22 @@ export async function studentProgress(studentId: string, db: Db = pool) {
     }
   };
   sequential(foundation, true);
-  sequential(byPathway.get('maths') ?? [], features.has('maths') || features.has('class16'));
+  // Learning-path order (teacher's rule, Dec 2026):
+  //  1. Touch-Typing Essentials: open from the start.
+  //  2. Fluency & Exam Readiness (Classes 14–15): opens when all foundation activities are complete.
+  //  3. Numbers & Mathematics (Class 16, M1–M5): opens when BOTH the Class 14 assessment and the
+  //     Class 15 paragraph assessment are passed (>= 95% accuracy and >= 15 gross WPM, valid attempt).
+  // A teacher may still open a stage early for an individual student or class (audited access grant).
+  const exam = await examStatus(studentId, db);
+  const examOpen = foundationComplete;
+  const mathsOpen = exam.c14Passed && exam.c15Passed;
+  sequential(byPathway.get('maths') ?? [], mathsOpen || features.has('maths') || features.has('class16'));
   const openAll = (arr: ActivityProgress[] | undefined, open: boolean) => {
     for (const p of arr ?? []) { p.unlocked = open; p.status = p.completed ? 'completed' : open ? 'available' : 'locked'; }
   };
-  openAll(byPathway.get('class14'), features.has('class14'));
-  openAll(byPathway.get('class15'), features.has('class15'));
-  openAll(byPathway.get('class16'), features.has('class16'));
+  openAll(byPathway.get('class14'), examOpen || features.has('class14'));
+  openAll(byPathway.get('class15'), examOpen || features.has('class15'));
+  openAll(byPathway.get('class16'), mathsOpen || features.has('class16'));
   const fluencyOpen = foundationComplete || features.has('fluency');
   openAll(byPathway.get('fluency'), fluencyOpen);
   openAll(byPathway.get('supplementary'), fluencyOpen);
@@ -119,7 +128,23 @@ export async function studentProgress(studentId: string, db: Db = pool) {
     foundationDone, foundationTotal: foundation.length,
     current,
     fluencyOpen,
-    mathsOpen: features.has('maths') || features.has('class16'),
+    mathsOpen: mathsOpen || features.has('maths') || features.has('class16'),
+    examOpen: examOpen || features.has('class14') || features.has('class15'),
+    exam,
+  };
+}
+
+/** Best valid assessment results for Class 14 (independent assessment) and Class 15 (paragraph transcription). */
+export async function examStatus(studentId: string, db: Db = pool) {
+  const rows = await q<{ code: string; passed: boolean; accuracy: number; gross_wpm: number }>(
+    `SELECT x.code, a.passed, a.accuracy, a.gross_wpm FROM attempts a JOIN activities x ON x.id=a.activity_id
+      WHERE a.student_id=$1 AND a.mode='assessment' AND a.status='completed'`, [studentId], db);
+  const best = (prefix: string) => rows.filter((r) => r.code.startsWith(prefix)).sort((a, b) => Number(b.passed) - Number(a.passed) || b.gross_wpm - a.gross_wpm)[0] ?? null;
+  const c14 = best('C14-'), c15 = best('C15-P');
+  return {
+    c14Passed: !!c14?.passed, c15Passed: !!c15?.passed,
+    c14: c14 ? { accuracy: c14.accuracy, wpm: c14.gross_wpm, passed: c14.passed } : null,
+    c15: c15 ? { accuracy: c15.accuracy, wpm: c15.gross_wpm, passed: c15.passed } : null,
   };
 }
 

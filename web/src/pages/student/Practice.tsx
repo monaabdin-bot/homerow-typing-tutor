@@ -453,9 +453,9 @@ function ResultView({ data, result, tip, preview, onRetry, onNext, onBack }: { d
       {result.offline && <div className="notice warn"><Icon name="alert" /><div>{result.message} This result is saved on this device and will be sent automatically.</div></div>}
       <div className="card pad-lg">
         <div className="result-head">
-          <div className={`result-icon ${passed || isAssessment ? 'ok' : 'err'}`}><Icon name={passed || isAssessment ? 'check' : 'target'} size={30} stroke={2.4} /></div>
+          <div className={`result-icon ${passed ? 'ok' : 'err'}`}><Icon name={passed ? 'check' : 'target'} size={30} stroke={2.4} /></div>
           <div className="grow">
-            <h1 style={{ fontSize: '1.5rem' }}>{!counted ? 'Not counted' : isAssessment ? 'Assessment complete' : passed ? 'Successful attempt' : 'Targets not met this time'}</h1>
+            <h1 style={{ fontSize: '1.5rem' }}>{!counted ? 'Not counted' : isAssessment ? (passed ? 'Assessment passed' : 'Assessment complete: benchmark not yet met') : passed ? 'Successful attempt' : 'Targets not met this time'}</h1>
             <p className="muted">{(a.explanation ?? []).join(' ')}</p>
           </div>
           {result.progress && !isAssessment && (
