@@ -8,6 +8,14 @@
 
 # Single-page app routes are served index.html; /api/* goes to the server.
 [[redirects]]
+  from = "/home"
+  to = "/index.html"
+  status = 200
+[[redirects]]
+  from = "/progress"
+  to = "/index.html"
+  status = 200
+[[redirects]]
   from = "/learn"
   to = "/index.html"
   status = 200

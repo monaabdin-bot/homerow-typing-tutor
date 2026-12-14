@@ -73,10 +73,12 @@ for (const [email, prof] of Object.entries(PROFILES)) {
 const c7 = await one<any>(`SELECT c.id FROM classes c JOIN schools s ON s.id=c.school_id WHERE s.is_demo AND c.name='Demo 7A'`);
 const teacher = await one<any>(`SELECT id FROM users WHERE email='teacher@homerow.demo'`);
 if (c7 && teacher) {
-  await q(`INSERT INTO access_grants(feature, class_id, granted_by) SELECT 'class14', $1, $2 WHERE NOT EXISTS (SELECT 1 FROM access_grants WHERE feature='class14' AND class_id=$1 AND revoked_at IS NULL)`, [c7.id, teacher.id]);
   const asg = await one<any>(`SELECT id FROM activities WHERE code='C14-A'`);
   for (const [email, prof] of Object.entries(PROFILES)) {
     if (!prof.assess) continue;
+    // Sample data only: an individual, audited teacher exception so these two sample students have an assessment to show
+    const sid = (await one<any>('SELECT id FROM users WHERE email=$1', [email])).id;
+    await q(`INSERT INTO access_grants(feature, student_id, granted_by) SELECT 'class14', $1, $2 WHERE NOT EXISTS (SELECT 1 FROM access_grants WHERE feature='class14' AND student_id=$1 AND revoked_at IS NULL)`, [sid, teacher.id]);
     const s = await session(app, email);
     await typeOnce(app, s, asg.id, { ...prof, wpm: prof.wpm * 1.1 }, 0, Math.min(1600, Math.round(prof.wpm * 1.1 * 5 * 5 * 0.85)));
   }

@@ -4,7 +4,7 @@ import { useAuth } from '../../lib/auth';
 import { useLoad, Loading, ErrorBox, Ring, Dots, LineChart, PRIORITY_LABEL } from '../../components/ui';
 import { Icon } from '../../components/Icon';
 
-export default function Dashboard() {
+export default function Dashboard({ view = 'home' }: { view?: 'home' | 'progress' }) {
   const { me } = useAuth();
   const { data, error, loading, reload } = useLoad(() => get('/api/dashboard'));
   const navigate = useNavigate();
@@ -25,7 +25,13 @@ export default function Dashboard() {
 
   return (
     <div className="stack lg">
-      <section className="hero" aria-labelledby="hero-title">
+      {view === 'progress' && (
+        <div>
+          <h1>My Progress</h1>
+          <p className="muted">Your practice numbers and the extra practice suggested for you. Numbers become meaningful after a few lessons, so don't worry about them at the start.</p>
+        </div>
+      )}
+      {view === 'home' && <section className="hero" aria-labelledby="hero-title">
         <svg className="hero-keys" width="420" height="240" viewBox="0 0 420 240" aria-hidden="true">
           {[0, 1, 2].map((r) => Array.from({ length: 7 }, (_, c) => <rect key={`${r}${c}`} x={c * 58 + r * 18} y={r * 66} width="50" height="56" rx="12" fill="#fff" />))}
         </svg>
@@ -55,17 +61,16 @@ export default function Dashboard() {
             <span style={{ fontSize: '.85rem', opacity: .9 }}>Touch-Typing Essentials</span>
           </div>
         </div>
-      </section>
+      </section>}
 
-      <section className="grid g4" aria-label="Your numbers">
+      {view === 'progress' && <section className="grid g4" aria-label="Your numbers">
         <StatCard icon="clock" label="Practice time" value={`${d.stats.practiceMinutes}`} unit="min" />
         <StatCard icon="gauge" label="Average speed" value={fmt0(d.stats.avgWpm)} unit="WPM" hint={d.stats.bestWpm ? `Best ${fmt1(d.stats.bestWpm)} WPM at 95%+` : 'Best appears after a 95%+ attempt'} />
         <StatCard icon="target" label="Average accuracy" value={fmt0(d.stats.avgAccuracy)} unit="%" hint={d.stats.bestAccuracy ? `Best ${fmt1(d.stats.bestAccuracy)}%` : undefined} />
         <StatCard icon="check" label="Successful attempts" value={String(d.stats.successes)} hint={`${d.stats.completed} completed attempts`} />
-      </section>
+      </section>}
 
-      {(d.recommendations.length > 0 || d.assignments.length > 0) && (
-        <div className="grid g2" style={{ alignItems: 'start' }}>
+      {view === 'progress' && (
           <section aria-labelledby="rec-title">
             <div className="section-title" style={{ marginTop: 0 }}><h2 id="rec-title">Recommended for you</h2><span className="subtle">Updated after each exercise</span></div>
             <div className="stack">
@@ -83,6 +88,9 @@ export default function Dashboard() {
               {d.recommendations.filter((r: any) => r.kind !== 'continue').length === 0 && <div className="empty">No extra practice needed right now. Keep following your lessons.</div>}
             </div>
           </section>
+      )}
+
+      {view === 'home' && d.assignments.length > 0 && (
           <section aria-labelledby="asg-title">
             <div className="section-title" style={{ marginTop: 0 }}><h2 id="asg-title">From your teacher</h2></div>
             <div className="stack">
@@ -102,9 +110,9 @@ export default function Dashboard() {
               })}
             </div>
           </section>
-        </div>
       )}
 
+      {view === 'home' && <>
       <section aria-labelledby="paths-title">
         <div className="section-title"><h2 id="paths-title">Your learning paths</h2></div>
         <div className="grid g4">
@@ -153,6 +161,7 @@ export default function Dashboard() {
           )}
         </section>
       </div>
+      </>}
     </div>
   );
 }

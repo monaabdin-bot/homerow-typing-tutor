@@ -49,6 +49,8 @@ export interface RecCandidate {
 
 export interface RecOutput { candidates: RecCandidate[]; weak: string[]; cleared: string[]; }
 
+/** Readable key name: letters as capitals ("L key" is clearer than "l", which looks like I). */
+const keyName = (c: string) => (/[a-z]/.test(c) ? `${c.toUpperCase()} key` : /[A-Z]/.test(c) ? `capital ${c}` : describeChar(c));
 const pct = (n: number | null) => (n == null ? "—" : `${Math.floor(n)}%`); // floor: never display a value as meeting a threshold it has not met
 
 export function recommend(input: RecInput): RecOutput {
@@ -102,10 +104,10 @@ export function recommend(input: RecInput): RecOutput {
     out.push({
       signature: `weak:${keys.join('')}`,
       kind: 'weak-keys',
-      title: `Strengthen ${keys.map(describeChar).join(' ')} (${area.toLowerCase()})`,
+      title: `Strengthen ${keys.map(keyName).join(', ')} (${area.toLowerCase()})`,
       reason: keys.every((k) => input.previouslyWeak.has(k))
-        ? `Recent accuracy on ${keys.map((k) => `${describeChar(k)} ${pct(input.stats.get(k)!.recent.accuracy)}`).join(', ')}. Keep practising until it reaches ${cfg.clearAt}% over ${cfg.minOpportunities} recent opportunities.`
-        : `Recent accuracy on ${keys.map((k) => `${describeChar(k)} ${pct(input.stats.get(k)!.recent.accuracy)}`).join(', ')} is below ${cfg.weakBelow}%, based on at least ${cfg.minOpportunities} opportunities in ${cfg.minAttempts}+ completed attempts.`,
+        ? `Recent accuracy on ${keys.map((k) => `${keyName(k)}: ${pct(input.stats.get(k)!.recent.accuracy)}`).join(', ')}. Keep practising until it reaches ${cfg.clearAt}% over ${cfg.minOpportunities} recent opportunities.`
+        : `Recent accuracy on ${keys.map((k) => `${keyName(k)}: ${pct(input.stats.get(k)!.recent.accuracy)}`).join(', ')} is below ${cfg.weakBelow}%, based on at least ${cfg.minOpportunities} opportunities in ${cfg.minAttempts}+ completed attempts.`,
       targetKeys: keys, area, priority: g.worst < cfg.amberAt ? 1 : 2,
       existingActivityId: lesson?.activityId ?? null, generate: true,
       exerciseCount: lesson ? 3 : 2, estimatedMinutes: 10,
@@ -125,8 +127,8 @@ export function recommend(input: RecInput): RecOutput {
     const keys = [c.exp, c.act].filter((k) => input.introduced.has(k) && k !== '\n');
     out.push({
       signature: `confusion:${c.exp}>${c.act}`, kind: 'confusion',
-      title: `Separate ${describeChar(c.exp)} and ${describeChar(c.act)}`,
-      reason: `${describeChar(c.act)} was typed instead of ${describeChar(c.exp)} ${c.n} times (${Math.round(c.share * 100)}% of the errors on that key).`,
+      title: `Separate ${keyName(c.exp)} and ${keyName(c.act)}`,
+      reason: `${keyName(c.act)} was typed instead of ${keyName(c.exp)} ${c.n} times (${Math.round(c.share * 100)}% of the errors on that key).`,
       targetKeys: keys, area: 'Commonly confused keys', priority: 2,
       existingActivityId: null, generate: true, exerciseCount: 2, estimatedMinutes: 6,
       target: { minAccuracy: 95, minWpm: 15 }, evidence: { expected: c.exp, actual: c.act, count: c.n },
