@@ -9,6 +9,7 @@ import { verifyPassword } from '../auth/passwords.js';
 export async function authRoutes(app: FastifyInstance) {
   app.get('/api/auth/options', async () => ({
     local: config.allowLocalLogin, entra: entraEnabled(),
+    demoFresh: config.demoMode,
     demoAccounts: config.demoMode ? [
       { email: 'newstudent@homerow.demo', note: 'New student: no history, starts at Lesson 1 (best for trying the locks)' },
       { email: 'student1@homerow.demo', note: 'Student with sample progress (up to Lesson 5)' },
@@ -27,6 +28,21 @@ export async function authRoutes(app: FastifyInstance) {
       await audit(null, 'login.failed', 'user', null, { email: body.email.slice(0, 3) + '***' });
       throw new HttpError(401, 'Email or password is incorrect.');
     }
+    const csrf = await createSession(reply, user.id, req.headers['user-agent']);
+    return { ok: true, csrf };
+  });
+
+  /** Trial only: create a brand-new demo student (no history) and sign in as them. */
+  app.post('/api/auth/demo-fresh', { config: { rateLimit: { max: 10, timeWindow: '1 minute' } } }, async (req, reply) => {
+    if (!config.demoMode) throw new HttpError(404, 'Not available.');
+    const school = await one<any>('SELECT id FROM schools WHERE is_demo LIMIT 1');
+    const cls = await one<any>(`SELECT id FROM classes WHERE school_id=$1 AND name='Demo 7A'`, [school?.id]);
+    if (!school || !cls) throw new HttpError(500, 'Demo data is not ready yet. Please try again in a moment.');
+    const n = (await one<any>(`SELECT count(*)::int AS n FROM users WHERE school_id=$1 AND email LIKE 'fresh%@homerow.demo'`, [school.id])).n + 1;
+    const suffix = randomBytes(2).toString('hex');
+    const user = await one<any>(`INSERT INTO users(school_id, email, display_name, role, grade, is_demo) VALUES ($1,$2,$3,'student',7,true) RETURNING id`,
+      [school.id, `fresh${n}-${suffix}@homerow.demo`, `Trial Student ${n} (new, demo)`]);
+    await q('INSERT INTO enrolments(class_id, student_id) VALUES ($1,$2)', [cls.id, user.id]);
     const csrf = await createSession(reply, user.id, req.headers['user-agent']);
     return { ok: true, csrf };
   });

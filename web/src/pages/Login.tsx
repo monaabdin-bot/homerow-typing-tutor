@@ -5,7 +5,7 @@ import { Icon, Logo } from '../components/Icon';
 
 export default function Login() {
   const { refresh } = useAuth();
-  const [opts, setOpts] = useState<{ local: boolean; entra: boolean; demoAccounts?: { email: string; note: string }[] } | null>(null);
+  const [opts, setOpts] = useState<{ local: boolean; entra: boolean; demoFresh?: boolean; demoAccounts?: { email: string; note: string }[] } | null>(null);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(new URLSearchParams(location.search).get('signin') === 'not-provisioned' ? 'Your Microsoft account is not set up in this app yet. Please ask your teacher or IT administrator.' : null);
@@ -47,6 +47,15 @@ export default function Login() {
           </>}
           {!!opts?.demoAccounts?.length && (
             <div className="card flat" style={{ padding: 14 }}>
+              {opts.demoFresh && (
+                <>
+                  <button type="button" className="btn primary" style={{ width: '100%', marginBottom: 6 }} disabled={busy}
+                    onClick={async () => { setBusy(true); setError(null); try { await post('/api/auth/demo-fresh', {}); await refresh(); } catch (err) { setError(err instanceof ApiError ? err.message : 'Could not start.'); } setBusy(false); }}>
+                    Start as a brand-new student
+                  </button>
+                  <p className="subtle" style={{ marginBottom: 12 }}>Creates a new student with no history every time, starting at Lesson 1.</p>
+                </>
+              )}
               <b style={{ fontSize: '.9rem' }}>Trial demo accounts</b>
               <p className="subtle">Password for all: <span className="mono">practice123</span>. Click one to fill it in.</p>
               <div className="stack" style={{ gap: 6, marginTop: 8 }}>

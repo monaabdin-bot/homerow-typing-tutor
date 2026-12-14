@@ -53,6 +53,8 @@ if (config.isProd && !config.demoMode) throw new Error('Refusing to simulate dem
 const claimed = await one(`UPDATE schools SET settings = settings || '{"demoSimulated": true}'::jsonb
                            WHERE is_demo AND NOT (settings ? 'demoSimulated') RETURNING id`);
 if (!claimed) return;
+const already = await one(`SELECT 1 FROM attempts a JOIN users u ON u.id=a.student_id WHERE u.is_demo AND u.email IN ('student1@homerow.demo','student2@homerow.demo','student3@homerow.demo','student4@homerow.demo') LIMIT 1`);
+if (already) return;
 for (const [email, prof] of Object.entries(PROFILES)) {
   const u = await one<any>('SELECT id, is_demo FROM users WHERE email=$1', [email]);
   if (!u?.is_demo) continue;
