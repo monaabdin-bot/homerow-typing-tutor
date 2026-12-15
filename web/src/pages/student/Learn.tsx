@@ -39,6 +39,7 @@ export default function Learn() {
 
       <section id="exam" className="stack" aria-labelledby="e-title">
         <div className="section-title"><h2 id="e-title">Fluency and Examination Readiness</h2><span className="subtle">Classes 14–15</span></div>
+        {s.examOpen && !s.foundationComplete && <div className="notice warn"><Icon name="info" /><div>Your teacher has opened this section early for you. Normally it opens after all 13 lessons.</div></div>}
         {!s.examOpen && <div className="notice"><Icon name="lock" /><div>Opens when you have completed all 13 lessons of Touch-Typing Essentials ({s.foundationDone}/{s.foundationTotal} activities done).</div></div>}
         {s.examOpen && <div className="notice"><Icon name="target" /><div>Pass both assessments with <b>95% accuracy and 15 WPM</b> to open Numbers and Mathematics.
           <div className="row wrap" style={{ gap: 8, marginTop: 6 }}>
@@ -50,6 +51,7 @@ export default function Learn() {
 
       <section id="maths" className="stack" aria-labelledby="m-title">
         <div className="section-title"><h2 id="m-title">Numbers and Mathematics</h2><span className="subtle">Class 16 introduction, then modules M1–M5 at your own pace</span></div>
+        {s.mathsOpen && !(s.exam?.c14Passed && s.exam?.c15Passed) && <div className="notice warn"><Icon name="info" /><div>Your teacher has opened this section early for you. Normally it opens after passing the Class 14 and Class 15 assessments.</div></div>}
         {!s.mathsOpen && <div className="notice"><Icon name="lock" /><div>Opens when you pass both the Class 14 and Class 15 assessments with 95% accuracy and 15 WPM.</div></div>}
         {by('class16').concat(by('maths')).map((u) => <LessonCard key={u.id} unit={u} n={u.classNumber ?? u.code} onOpen={open} />)}
       </section>
@@ -68,8 +70,10 @@ function LessonCard({ unit, n, onOpen, teacherGate }: { unit: any; n: any; onOpe
   const done = acts.length > 0 && acts.every((a) => a.progress?.completed);
   const current = acts.some((a) => a.progress?.status === 'current');
   const locked = acts.every((a) => !a.progress?.unlocked);
+  // Units with several or long-named exercises list them on their own row, numbered in order
+  const wide = acts.length > 3 || ['class14', 'class15', 'class16', 'fluency', 'supplementary'].includes(unit.pathway);
   return (
-    <article className={`card lesson-card ${done ? 'done' : ''} ${current ? 'current' : ''} ${locked ? 'locked' : ''}`} aria-label={unit.title}>
+    <article className={`card lesson-card ${wide ? 'wide' : ''} ${done ? 'done' : ''} ${current ? 'current' : ''} ${locked ? 'locked' : ''}`} aria-label={unit.title}>
       <div className="lesson-num" aria-hidden="true">{done ? <Icon name="check" size={24} stroke={2.6} /> : locked ? <Icon name="lock" size={20} /> : n}</div>
       <div className="stack" style={{ gap: 6, minWidth: 0 }}>
         <div className="row wrap" style={{ gap: 8 }}>
@@ -80,7 +84,7 @@ function LessonCard({ unit, n, onOpen, teacherGate }: { unit: any; n: any; onOpe
         <p className="muted" style={{ fontSize: '.9rem' }}>{unit.focus}</p>
       </div>
       <div className="act-pills">
-        {acts.map((a) => {
+        {acts.map((a, idx) => {
           const p = a.progress;
           const st = p?.status ?? 'locked';
           const label = a.kind === 'lesson' ? 'Lesson' : a.kind === 'practice1' ? 'Practice 1' : a.kind === 'practice2' ? 'Practice 2' : a.title;
@@ -88,7 +92,7 @@ function LessonCard({ unit, n, onOpen, teacherGate }: { unit: any; n: any; onOpe
             <button key={a.id} className={`act-pill ${st}`} disabled={!p?.unlocked} onClick={() => onOpen(a)}
               aria-label={`${label}: ${st === 'locked' ? 'locked' : st === 'completed' ? 'completed' : `${p?.successes ?? 0} of ${p?.required ?? 3} successful`}`}>
               {st === 'locked' ? <Icon name="lock" size={14} /> : st === 'completed' ? <Icon name="check" size={14} /> : a.kind === 'assessment' ? <Icon name="clock" size={14} /> : a.kind === 'response' ? <Icon name="pen" size={14} /> : <Icon name="play" size={14} />}
-              {label}
+              {wide && <span className="step-num">{idx + 1}</span>}{label}
               {p && p.required > 1 && st !== 'locked' && <Dots n={p.successes} of={p.required} />}
               {a.timedSeconds && <span className="subtle">{Math.round(a.timedSeconds / 60)} min</span>}
             </button>

@@ -119,9 +119,9 @@ export default function Dashboard({ view = 'home' }: { view?: 'home' | 'progress
         <div className="section-title"><h2 id="paths-title">Your learning paths</h2></div>
         <div className="grid g4">
           <PathCard to="/learn#foundation" icon="keyboard" color="var(--brand)" bg="var(--brand-soft)" title="Touch-Typing Essentials" text={`13 lessons · ${d.progress.foundationPercent}% complete`} active status={d.progress.foundationComplete ? 'Completed' : 'Required · open now'} />
-          <PathCard to="/learn#exam" icon="pen" color="var(--accent)" bg="var(--accent-soft)" title="Fluency and Exam Readiness" text="Classes 14–15: assessment and writing" active={d.progress.examOpen} status={d.progress.examOpen ? 'Open' : 'Opens after all 13 lessons'} />
-          <PathCard to="/learn#maths" icon="calc" color="var(--warn)" bg="var(--gold-soft)" title="Numbers and Mathematics" text="Class 16 and modules M1–M5" active={d.progress.mathsOpen} status={d.progress.mathsOpen ? 'Open' : 'Opens after passing Classes 14 and 15 (95% and 15 WPM)'} />
-          <PathCard to="/learn#advance" icon="arrow-up" color="var(--brand-strong)" bg="var(--surface-2)" title="Advance My Typing" text="Fluency F1–F5 and extra punctuation" active={d.progress.fluencyOpen} status={d.progress.fluencyOpen ? 'Open' : 'Opens after all 13 lessons'} />
+          <PathCard to="/learn#exam" icon="pen" color="var(--accent)" bg="var(--accent-soft)" title="Fluency and Exam Readiness" text="Classes 14–15: assessment and writing" active={d.progress.examOpen} status={d.progress.examOpen ? (d.progress.foundationComplete ? 'Open' : 'Opened early by your teacher') : 'Opens after all 13 lessons'} />
+          <PathCard to="/learn#maths" icon="calc" color="var(--warn)" bg="var(--gold-soft)" title="Numbers and Mathematics" text="Class 16 and modules M1–M5" active={d.progress.mathsOpen} status={d.progress.mathsOpen ? (d.progress.exam?.c14Passed && d.progress.exam?.c15Passed ? 'Open' : 'Opened early by your teacher') : 'Opens after passing Classes 14 and 15 (95% and 15 WPM)'} />
+          <PathCard to="/learn#advance" icon="arrow-up" color="var(--brand-strong)" bg="var(--surface-2)" title="Advance My Typing" text="Fluency F1–F5 and extra punctuation" active={d.progress.fluencyOpen} status={d.progress.fluencyOpen ? (d.progress.foundationComplete ? 'Open' : 'Opened early by your teacher') : 'Opens after all 13 lessons'} />
         </div>
       </section>
 

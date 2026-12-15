@@ -5,6 +5,7 @@ import { put } from './lib/api';
 import { Icon, Logo } from './components/Icon';
 import { Loading } from './components/ui';
 import Login from './pages/Login';
+import { ErrorBoundary } from './components/ErrorBoundary';
 
 const Dashboard = lazy(() => import('./pages/student/Dashboard'));
 const Learn = lazy(() => import('./pages/student/Learn'));
@@ -25,6 +26,7 @@ export default function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
+        <ErrorBoundary>
         <Suspense fallback={<Loading />}>
           <Routes>
             <Route path="/practice/:activityId" element={<Protected><Practice /></Protected>} />
@@ -33,6 +35,7 @@ export default function App() {
             <Route path="*" element={<Protected><Shell /></Protected>} />
           </Routes>
         </Suspense>
+        </ErrorBoundary>
       </BrowserRouter>
     </AuthProvider>
   );
@@ -100,6 +103,7 @@ function Shell() {
         </div>
       </header>
       <main className="main" id="main">
+        <ErrorBoundary>
         <Suspense fallback={<Loading />}>
           <Routes>
             {role === 'student' ? <>
@@ -121,6 +125,7 @@ function Shell() {
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </Suspense>
+        </ErrorBoundary>
       </main>
     </div>
   );

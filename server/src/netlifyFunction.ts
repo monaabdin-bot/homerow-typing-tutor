@@ -16,6 +16,17 @@ import { simulateDemoActivity } from './seed/simulateDemo.js';
 
 type App = Awaited<ReturnType<typeof buildApp>>;
 
+/** One-time trial cleanup (v2): remove ALL early-access exceptions in the demo school, so every demo
+ *  student follows the learning-path order exactly. Teachers can add new exceptions afterwards. */
+async function removeDemoExceptions() {
+  const claimed = await one(`UPDATE schools SET settings = settings || '{"pathFix2": true}'::jsonb WHERE is_demo AND NOT (settings ? 'pathFix2') RETURNING id`);
+  if (!claimed) return;
+  await q(`UPDATE access_grants g SET revoked_at = now()
+            WHERE g.revoked_at IS NULL AND (
+              g.student_id IN (SELECT u.id FROM users u JOIN schools s ON s.id=u.school_id WHERE s.is_demo)
+              OR g.class_id IN (SELECT c.id FROM classes c JOIN schools s ON s.id=c.school_id WHERE s.is_demo))`);
+}
+
 /** One-time trial fix: an earlier sample-data version opened Class 14 for the whole demo class, which bypassed
  *  the learning-path order (Classes 14–15 only after all 13 lessons). Replace it with individual exceptions
  *  for the two sample students that have sample assessments. Runs once (flag in the demo school's settings). */
@@ -39,6 +50,7 @@ async function init(): Promise<App> {
   if (config.demoMode) {
     await seedDemo(await ensureDemoSchool()); // idempotent: creates any missing demo accounts
     await fixDemoPathGrants();
+    await removeDemoExceptions();
   }
   const app = await buildApp({ serveWeb: false });
   await app.ready();
