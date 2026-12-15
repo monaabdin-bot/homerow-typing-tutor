@@ -65,8 +65,8 @@ function Shell() {
         <Link to="/" className="brand" aria-label={`${appName} home`}><Logo size={30} /><span>{appName}<br /><small>{me!.school.name}</small></span></Link>
         <nav className="nav grow" aria-label="Main">
           {role === 'student' && <>
-            <NavLink to="/learn">Lessons</NavLink>
             <NavLink to="/home">Home</NavLink>
+            <NavLink to="/learn">Lessons</NavLink>
             <NavLink to="/progress">My Progress</NavLink>
             <NavLink to="/mastery">My Keyboard</NavLink>
             <NavLink to="/report">My Report</NavLink>
@@ -103,7 +103,7 @@ function Shell() {
         <Suspense fallback={<Loading />}>
           <Routes>
             {role === 'student' ? <>
-              <Route path="/" element={<Navigate to="/learn" replace />} />
+              <Route path="/" element={<Navigate to="/home" replace />} />
               <Route path="/home" element={<Dashboard view="home" />} />
               <Route path="/progress" element={<Dashboard view="progress" />} />
               <Route path="/learn" element={<Learn />} />

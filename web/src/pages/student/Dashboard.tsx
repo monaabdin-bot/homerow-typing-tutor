@@ -1,7 +1,7 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { get, post, fmt0, fmt1, fmtDate } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
-import { useLoad, Loading, ErrorBox, Ring, Dots, LineChart, PRIORITY_LABEL } from '../../components/ui';
+import { useLoad, Loading, ErrorBox, Ring, Dots, PRIORITY_LABEL } from '../../components/ui';
 import { Icon } from '../../components/Icon';
 
 export default function Dashboard({ view = 'home' }: { view?: 'home' | 'progress' }) {
@@ -14,6 +14,8 @@ export default function Dashboard({ view = 'home' }: { view?: 'home' | 'progress
   const tz = me!.school.timezone;
   const first = d.user.name.split(' ')[0];
   const cur = d.progress.current;
+  // A new student has never finished or started an attempt
+  const isNew = d.stats.completed === 0 && d.history.length === 0 && !(cur?.attempts > 0);
   const hour = Number(new Intl.DateTimeFormat('en-GB', { timeZone: tz, hour: 'numeric', hour12: false }).format(new Date()));
   const greet = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
 
@@ -43,13 +45,13 @@ export default function Dashboard({ view = 'home' }: { view?: 'home' | 'progress
             </div>
             {cur ? (
               <div className="continue">
-                <div className="subtle" style={{ color: 'rgba(255,255,255,.8)', fontWeight: 600, textTransform: 'uppercase', fontSize: '.75rem', letterSpacing: '.06em' }}>Continue learning</div>
+                <div className="subtle" style={{ color: 'rgba(255,255,255,.8)', fontWeight: 600, textTransform: 'uppercase', fontSize: '.75rem', letterSpacing: '.06em' }}>{isNew ? 'Start learning' : 'Continue learning'}</div>
                 <div className="row between wrap" style={{ marginTop: 6 }}>
                   <div>
                     <b style={{ fontSize: '1.15rem' }}>{cur.unitTitle}</b>
                     <div className="row" style={{ marginTop: 4, gap: 10 }}><span style={{ opacity: .9 }}>{cur.title}</span><Dots n={cur.successes} of={cur.required} /><span style={{ opacity: .85, fontSize: '.85rem' }}>{Math.min(cur.successes, cur.required)}/{cur.required} successful</span></div>
                   </div>
-                  <Link className="btn primary lg" to={`/practice/${cur.activityId}`}><Icon name="play" size={18} />{cur.attempts ? 'Continue' : 'Start'}</Link>
+                  <Link className="btn primary lg" to={`/practice/${cur.activityId}`}><Icon name="play" size={18} />{isNew ? 'Start' : 'Continue'}</Link>
                 </div>
               </div>
             ) : d.progress.foundationComplete ? (
@@ -123,21 +125,6 @@ export default function Dashboard({ view = 'home' }: { view?: 'home' | 'progress
         </div>
       </section>
 
-      <div className="grid g2" style={{ alignItems: 'start' }}>
-        <section className="card" aria-labelledby="trend-title">
-          <div className="card-head"><h3 id="trend-title"><Icon name="chart" />Your progress</h3><Link to="/report" className="btn sm ghost">Full report</Link></div>
-          <LineChart points={d.trend.map((t: any) => ({ x: fmtDate(t.finalized_at, tz, false).replace(/ \d{4}$/, ''), a: t.gross_wpm, b: t.accuracy }))} />
-        </section>
-        <section className="card" aria-labelledby="weak-title">
-          <div className="card-head"><h3 id="weak-title"><Icon name="keyboard" />My Keyboard Mastery</h3><Link to="/mastery" className="btn sm ghost">Open</Link></div>
-          {d.weak.length ? (
-            <>
-              <p className="muted" style={{ marginBottom: 10 }}>Keys that need more practice (based on enough attempts):</p>
-              <div className="row wrap">{d.weak.map((w: any) => <span key={w.char} className="badge warn"><span className="keycap sm">{w.label}</span>{fmt0(w.accuracy)}%</span>)}</div>
-            </>
-          ) : <p className="muted">No weak keys identified yet. The map fills in as you practise: each key needs about 20 tries across 3 attempts before we judge it.</p>}
-        </section>
-      </div>
 
       <div className="grid g2" style={{ alignItems: 'start' }}>
         <section className="card" aria-labelledby="hist-title">
