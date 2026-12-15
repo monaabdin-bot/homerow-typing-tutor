@@ -118,10 +118,10 @@ export default function Dashboard({ view = 'home' }: { view?: 'home' | 'progress
       <section aria-labelledby="paths-title">
         <div className="section-title"><h2 id="paths-title">Your learning paths</h2></div>
         <div className="grid g4">
-          <PathCard to="/learn#foundation" icon="keyboard" color="var(--brand)" bg="var(--brand-soft)" title="Touch-Typing Essentials" text={`13 lessons · ${d.progress.foundationPercent}% complete`} status="Required" />
-          <PathCard to="/learn#exam" icon="pen" color="var(--accent)" bg="var(--accent-soft)" title="Fluency and Exam Readiness" text="Classes 14–15: assessment and writing" status={d.progress.examOpen ? 'Open' : 'After all 13 lessons'} />
-          <PathCard to="/learn#maths" icon="calc" color="var(--warn)" bg="var(--gold-soft)" title="Numbers and Mathematics" text="Class 16 and modules M1–M5" status={d.progress.mathsOpen ? 'Open' : 'After passing Classes 14 and 15'} />
-          <PathCard to="/learn#advance" icon="arrow-up" color="var(--brand-strong)" bg="var(--surface-2)" title="Advance My Typing" text="Fluency F1–F5 and extra punctuation" status={d.progress.fluencyOpen ? 'Open' : 'After the foundations'} />
+          <PathCard to="/learn#foundation" icon="keyboard" color="var(--brand)" bg="var(--brand-soft)" title="Touch-Typing Essentials" text={`13 lessons · ${d.progress.foundationPercent}% complete`} active status={d.progress.foundationComplete ? 'Completed' : 'Required · open now'} />
+          <PathCard to="/learn#exam" icon="pen" color="var(--accent)" bg="var(--accent-soft)" title="Fluency and Exam Readiness" text="Classes 14–15: assessment and writing" active={d.progress.examOpen} status={d.progress.examOpen ? 'Open' : 'Opens after all 13 lessons'} />
+          <PathCard to="/learn#maths" icon="calc" color="var(--warn)" bg="var(--gold-soft)" title="Numbers and Mathematics" text="Class 16 and modules M1–M5" active={d.progress.mathsOpen} status={d.progress.mathsOpen ? 'Open' : 'Opens after passing Classes 14 and 15 (95% and 15 WPM)'} />
+          <PathCard to="/learn#advance" icon="arrow-up" color="var(--brand-strong)" bg="var(--surface-2)" title="Advance My Typing" text="Fluency F1–F5 and extra punctuation" active={d.progress.fluencyOpen} status={d.progress.fluencyOpen ? 'Open' : 'Opens after all 13 lessons'} />
         </div>
       </section>
 
@@ -162,13 +162,16 @@ function StatCard({ icon, label, value, unit, hint }: { icon: string; label: str
   );
 }
 
-function PathCard({ to, icon, color, bg, title, text, status }: { to: string; icon: string; color: string; bg: string; title: string; text: string; status: string }) {
-  return (
-    <Link to={to} className="card pathway-card">
-      <div className="pathway-icon" style={{ background: bg, color }}><Icon name={icon} size={22} /></div>
+function PathCard({ to, icon, color, bg, title, text, status, active }: { to: string; icon: string; color: string; bg: string; title: string; text: string; status: string; active: boolean }) {
+  const body = (
+    <>
+      <div className="pathway-icon" style={{ background: active ? bg : 'var(--surface-3)', color: active ? color : 'var(--text-3)' }}><Icon name={active ? icon : 'lock'} size={22} /></div>
       <b>{title}</b>
       <span className="muted" style={{ fontSize: '.88rem' }}>{text}</span>
-      <span className="badge" style={{ alignSelf: 'flex-start' }}>{status}</span>
-    </Link>
+      <span className={`badge ${active ? 'ok' : ''}`} style={{ alignSelf: 'flex-start', whiteSpace: 'normal' }}>{active ? <Icon name="check" size={13} /> : <Icon name="lock" size={13} />}{status}</span>
+    </>
   );
+  // Locked paths are shown but inactive: greyed out and not clickable until their rule is met
+  if (!active) return <div className="card pathway-card locked" aria-disabled="true" title={status}>{body}</div>;
+  return <Link to={to} className="card pathway-card">{body}</Link>;
 }

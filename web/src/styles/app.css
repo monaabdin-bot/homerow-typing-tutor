@@ -265,6 +265,9 @@ table.table { width: 100%; border-collapse: collapse; font-size: .9rem; }
 .continue .dot.on { background: #fff; border-color: #fff; }
 .pathway-card { display: flex; flex-direction: column; gap: 10px; text-decoration: none !important; color: var(--text); transition: transform var(--t), box-shadow var(--t); }
 .pathway-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+.pathway-card.locked { background: var(--surface-2); box-shadow: none; cursor: not-allowed; opacity: .7; }
+.pathway-card.locked:hover { transform: none; box-shadow: none; }
+.pathway-card.locked b { color: var(--text-2); }
 .pathway-icon { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; }
 .rec-card { display: flex; flex-direction: column; gap: 10px; border-left: 4px solid var(--brand); }
 .rec-card.p1 { border-left-color: var(--accent); }
@@ -424,3 +427,4 @@ table.table { width: 100%; border-collapse: collapse; font-size: .9rem; }
 .center { display: grid; place-items: center; min-height: 40vh; }
 .kbd-hint { display: inline-flex; gap: 4px; align-items: center; font-size: .82rem; color: var(--text-3); }
 details.disclosure summary { cursor: pointer; font-weight: 600; color: var(--text-2); }
+.badge svg { flex: none; }
